@@ -4,6 +4,10 @@ import cors from "cors";
 import { env } from "./config/config.service.js";
 import { corsOptions } from "./Utils/cors/cors.js";
 import rateLimit, { type RateLimitRequestHandler } from "express-rate-limit";
+import {
+  globalErrorHandler,
+  NotFoundException,
+} from "./Utils/response/error.response.js";
 
 // rate limit
 const limiter: RateLimitRequestHandler = rateLimit({
@@ -28,6 +32,10 @@ export const bootstrap = async (): Promise<void> => {
       .status(200)
       .json({ message: `welcome to ${env.APPLICATION_NAME} app` });
   });
+  app.use((req: Request, res: Response) => {
+    throw new NotFoundException("Route NotFound");
+  });
+  app.use(globalErrorHandler);
 
   app.listen(env.PORT, () => {
     console.log(`server is running on http://127.0.0.1:${env.PORT}`);
