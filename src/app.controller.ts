@@ -8,6 +8,7 @@ import {
   globalErrorHandler,
   NotFoundException,
 } from "./Utils/response/error.response.js";
+import { authcontroller } from "./Modules/index.js";
 
 // rate limit
 const limiter: RateLimitRequestHandler = rateLimit({
@@ -32,6 +33,7 @@ export const bootstrap = async (): Promise<void> => {
       .status(200)
       .json({ message: `welcome to ${env.APPLICATION_NAME} app` });
   });
+  app.use("/api/v1/auth",authcontroller)
   app.use((req: Request, res: Response) => {
     throw new NotFoundException("Route NotFound");
   });
