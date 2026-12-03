@@ -9,6 +9,7 @@ import {
   NotFoundException,
 } from "./Utils/response/error.response.js";
 import { authcontroller } from "./Modules/index.js";
+import connectDB from "./DB/connection.js";
 
 // rate limit
 const limiter: RateLimitRequestHandler = rateLimit({
@@ -27,13 +28,13 @@ export const bootstrap = async (): Promise<void> => {
 
   app.use(helmet(), limiter, cors(corsOptions));
   app.use(express.json());
-
+  await connectDB();
   app.get("/", (req: Request, res: Response) => {
     return res
       .status(200)
       .json({ message: `welcome to ${env.APPLICATION_NAME} app` });
   });
-  app.use("/api/v1/auth",authcontroller)
+  app.use("/api/v1/auth", authcontroller);
   app.use((req: Request, res: Response) => {
     throw new NotFoundException("Route NotFound");
   });
