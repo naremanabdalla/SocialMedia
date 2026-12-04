@@ -10,6 +10,7 @@ import {
 } from "./Utils/response/error.response.js";
 import { authcontroller } from "./Modules/index.js";
 import connectDB from "./DB/connection.js";
+import { UserModel, type HUserDocument } from "./DB/Models/user.model.js";
 
 // rate limit
 const limiter: RateLimitRequestHandler = rateLimit({
@@ -35,6 +36,12 @@ export const bootstrap = async (): Promise<void> => {
       .json({ message: `welcome to ${env.APPLICATION_NAME} app` });
   });
   app.use("/api/v1/auth", authcontroller);
+  const user: HUserDocument = await new UserModel({
+    userName:"narllleman abdallah",
+    email:"ndlsdmsl@g.com",
+    password:"12354568745"
+  });
+  user.save()
   app.use((req: Request, res: Response) => {
     throw new NotFoundException("Route NotFound");
   });

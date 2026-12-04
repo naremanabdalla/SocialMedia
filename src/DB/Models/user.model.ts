@@ -1,5 +1,5 @@
-import { Schema, type ObjectId } from "mongoose";
-import type { UserGender, UserRole } from "../../Utils/emuns/user.emun.js";
+import { model, Schema, type HydratedDocument, type Model, type ObjectId } from "mongoose";
+import { UserGender, UserRole } from "../../Utils/emuns/user.emun.js";
 
 export interface IUser {
   _id: ObjectId;
@@ -9,18 +9,72 @@ export interface IUser {
 
   email: string;
   confirmEmailOTP?: string;
-  
-  password:string;
-  confirmPasswordOTP:string;
+  confirmedAt: Date;
 
-  gender?:UserGender;
-  role?:UserRole;
+  password: string;
+  resetPasswordOTP: string;
 
-  createdAt:Date;
-  UpdatedAt?:Date;
+  address: string;
+  phone: string;
 
+  gender?: UserGender;
+  role?: UserRole;
+
+  createdAt: Date;
+  UpdatedAt?: Date;
 }
-export const userSchema = new Schema(
-  {},
-  { timestamps: true, toObject: { virtuals: true } },
+export const userSchema = new Schema<IUser>(
+  {
+    firstName: { type: String, required: true, minLength: 5, maxLength: 15 },
+    lastName: { type: String, required: true, minLength: 8, maxLength: 15 },
+    email: { type: String, required: true, unique: true },
+    confirmEmailOTP: String,
+    confirmedAt: Date,
+    password: { type: String, required: true },
+    resetPasswordOTP: String,
+    address: String,
+    phone: String,
+    gender: {
+      type: String,
+      enum: Object.values(UserGender),
+      default: UserGender.FEMALE,
+    },
+    role: {
+      type: String,
+      enum: Object.values(UserRole),
+      default: UserRole.USER,
+    },
+    createdAt: Date,
+    UpdatedAt: Date,
+  },
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: {
+      virtuals: true,
+      transform(doc, ret: Record<string, unknown>) {
+        delete ret.password;
+        delete ret.confirmEmailOTP;
+        delete ret.resetPasswordOTP;
+
+        return ret;
+      },
+    },
+  },
 );
+
+userSchema
+  .virtual("userName")
+  .set(function (value: string) {
+    const [firstName, ...rest] = value.trim().split(/\s+/);
+    this.set({ firstName, lastName: rest.join(" ") });
+  })
+  .get(function (this: IUser) {
+    return `${this.firstName} ${this.lastName}`;
+  });
+
+export const UserModel: Model<IUser> = model<IUser>("User", userSchema);
+
+export type HUserDocument=HydratedDocument<IUser>
+
+

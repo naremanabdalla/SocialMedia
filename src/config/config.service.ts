@@ -11,6 +11,7 @@ export const env = {
 
   // Database
   MONGO_URI: process.env.MONGO_URI as string,
+  SALT: process.env.SALT,
 
   // emial
   EMAIL_USERNAME: process.env.EMAIL_USERNAME as string,
