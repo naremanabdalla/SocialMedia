@@ -2,7 +2,7 @@ export enum UserGender{
     FEMALE="FEMALE",
     MALE="MALE"
 }
-export enum UserRole{
+export enum RoleEnum{
     USER="USER",
     ADMIN="ADMIN"
 }
