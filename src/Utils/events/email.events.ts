@@ -7,13 +7,13 @@ export const emailEvents = new EventEmitter();
 
 interface IEmail extends Mail.Options {
   otpCode: string ;
-  userName: string;
+  username: string;
 }
 
 emailEvents.on("confirmEmail", async (data: IEmail) => {
   try {
     data.subject = "Confirm Your Email";
-    data.html = template(data.otpCode, data.userName, data.subject);
+    data.html = template(data.otpCode, data.username, data.subject);
     await sendEmail(data);
   } catch (error) {
     console.log("fail to send email", error);

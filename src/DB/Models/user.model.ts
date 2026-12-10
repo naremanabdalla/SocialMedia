@@ -1,11 +1,17 @@
-import { model, Schema, type HydratedDocument, type Model, type ObjectId } from "mongoose";
-import { UserGender, UserRole } from "../../Utils/emuns/user.emun.js";
+import {
+  model,
+  Schema,
+  type HydratedDocument,
+  type Model,
+  type ObjectId,
+} from "mongoose";
+import { RoleEnum, UserGender } from "../../Utils/emuns/user.emun.js";
 
 export interface IUser {
   _id: ObjectId;
   firstName: string;
   lastName: string;
-  userName?: string;
+  username?: string;
 
   email: string;
   confirmEmailOTP?: string;
@@ -18,15 +24,15 @@ export interface IUser {
   phone: string;
 
   gender?: UserGender;
-  role?: UserRole;
+  role?: RoleEnum;
 
   createdAt: Date;
   UpdatedAt?: Date;
 }
 export const userSchema = new Schema<IUser>(
   {
-    firstName: { type: String, required: true, minLength: 5, maxLength: 15 },
-    lastName: { type: String, required: true, minLength: 8, maxLength: 15 },
+    firstName: { type: String, required: true, minLength: 3, maxLength: 15 },
+    lastName: { type: String, required: true, minLength: 3, maxLength: 15 },
     email: { type: String, required: true, unique: true },
     confirmEmailOTP: String,
     confirmedAt: Date,
@@ -41,8 +47,8 @@ export const userSchema = new Schema<IUser>(
     },
     role: {
       type: String,
-      enum: Object.values(UserRole),
-      default: UserRole.USER,
+      enum: Object.values(RoleEnum),
+      default: RoleEnum.USER,
     },
     createdAt: Date,
     UpdatedAt: Date,
@@ -64,7 +70,7 @@ export const userSchema = new Schema<IUser>(
 );
 
 userSchema
-  .virtual("userName")
+  .virtual("username")
   .set(function (value: string) {
     const [firstName, ...rest] = value.trim().split(/\s+/);
     this.set({ firstName, lastName: rest.join(" ") });
@@ -75,6 +81,4 @@ userSchema
 
 export const UserModel: Model<IUser> = model<IUser>("User", userSchema);
 
-export type HUserDocument=HydratedDocument<IUser>
-
-
+export type HUserDocument = HydratedDocument<IUser>;
